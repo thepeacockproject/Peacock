@@ -16,396 +16,350 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { GameVersion } from "./types/types"
+import type { GameVersion, Unlockable } from "./types/types"
 
-export const H1_GOTY_UNLOCKABLES = [
-    "TOKEN_OUTFIT_PARIS_CLOWN",
-    "TOKEN_OUTFIT_HOKKAIDO_COWBOY",
-    "PROP_MELEE_A_NEW_BAT",
-    "FIREARMS_SNIPER_SIEGER_300_GHOST",
-    "FIREARMS_PISTOL_STRIKER",
-    "TOKEN_OUTFIT_MARRAKESH_DARK_SNIPER",
-]
+/**
+ * The platform (store) IDs that grant an in-game entitlement.
+ */
+export type PlatformEntitlementIds = {
+    /** Epic Games Store catalog item IDs. */
+    epic: readonly string[]
+    /** Steam app/DLC IDs. */
+    steam: readonly string[]
+}
 
-export const H1_REQUIEM_UNLOCKABLES = [
-    "TOKEN_OUTFIT_LEGACY_HERO_REQUIEMSUIT",
-    "PROP_DEVICE_SONYPREORDER_WHITE_RUBBERDUCK_REMOTE_EXPLOSIVE",
-    "FIREARMS_HERO_PISTOL_TACTICAL_015_SU_SKIN05",
-]
+// Epic editions and passes that bundle several of the entitlements below.
+const EPIC_WOA_STANDARD = "a3509775467d4d6a8a7adffe518dc204"
+const EPIC_WOA_DELUXE = "84a1a6fda4fb48afbb78ee9b2addd475"
+const EPIC_H2_EXECUTIVE = "6408de14f7dc46b9a33adcf6cbc4d159"
 
-export const H2_RACCOON_STINGRAY_UNLOCKABLES = [
-    // RACCOON mastery
-    "PROP_TOOL_GOLD_BAR_SMALL",
-    "PROP_DEVICE_ICA_REMOTE_FLASH",
-    "FIREARMS_HERO_SHOTGUN_BARTOLI_12G_SAWED_OFF",
-    "TOKEN_OUTFIT_BANK_STARTING_SUIT_REWARD",
-    // RACCOON others
-    "TOKEN_OUTFIT_GREEDY_HERO_GREEDYSUIT",
-    // STINGRAY mastery
-    "PROP_MELEE_PIRATE_SABRE",
-    "PROP_DEVICE_ICA_REMOTE_GAS_EMETIC",
-    "FIREARMS_PISTOL_DARTGUN_SICK",
-    "PROP_MELEE_TREASURE_KNIFE",
-    "TOKEN_OUTFIT_STINGRAY_MASTERY_REWARD_SUIT",
-    "FIREARMS_SNIPER_JAEGER_7_TUATARA",
-    // STINGRAY others
-    "TOKEN_OUTFIT_OPULENT_HERO_OPULENTSUIT",
-    "TOKEN_OUTFIT_HERO_PIRATE_SUIT",
-]
+/** The HITMAN 2 Expansion Pass, as sold for HITMAN 3. */
+const H2_EXPANSION: PlatformEntitlementIds = {
+    epic: ["afa4b921503f43339c360d4b53910791", EPIC_WOA_DELUXE],
+    steam: ["1829590"],
+}
 
-export const LEGACY_UNLOCKABLES = [
-    // Paris Mastery
-    "PROP_POISON_VIAL_SEDATIVE",
-    "FIREARMS_HERO_SNIPER_JAEGER",
-    "FIREARMS_HERO_PISTOL_HWK_21",
-    "PROP_DEVICE_NAPOLEON_FIGURE_REMOTE_EXPLOSIVE",
-    "FIREARMS_HERO_PISTOL_TACTICAL_SILVERBALLER",
-    "FIREARMS_HERO_SMG_TAC_SMG",
-    "PROP_POISON_VIAL_FAST",
-    "PROP_MELEE_SYRINGE_SEDATIVE",
-    "FIREARMS_HERO_PISTOL_LIGHT_HWK_21_COVERT",
-    "PROP_DEVICE_ICA_MODULAR_REMOTE_EXPLOSIVE",
-    // Sapienza Mastery
-    "PROP_MELEE_SYRINGE_LETHAL",
-    "FIREARMS_HERO_RIFLE_FULLAUTO_TAC_4_AUTO",
-    "PROP_MELEE_COMBAT_KNIFE",
-    "PROP_DEVICE_ICA_MODULAR_REMOTE_AUDIODISTRACTION",
-    "PROP_DISTRACTION_FIRECRACKER",
-    "FIREARMS_HERO_SHOTGUN_SEMIAUTO_ENRAM_HV",
-    "PROP_DEVICE_ICA_MODULAR_REMOTE_BREACHCHARGE",
-    "FIREARMS_HERO_SNIPER_HEAVY_JAEAGER_LANCER",
-    "PROP_MELEE_ANTIQUE_SYRINGE_EMETIC",
-    // Marrakesh Mastery
-    "PROP_DEVICE_ICA_MODULAR_PROXIMITY_EXPLOSIVE",
-    "FIREARMS_HERO_PISTOL_TACTICAL_ICA_19_FA",
-    "PROP_POISON_VIAL_SICK",
-    "PROP_DEVICE_ICA_RUBBERDUCK_REMOTE_EXPLOSIVE",
-    "PROP_MELEE_CEREMONIAL_DAGGER",
-    "FIREARMS_HERO_SHOTGUN_SEMIAUTO_ENRAM_HV_CM",
-    "PROP_DEVICE_ICA_C4_PROXIMITY_EXPLOSIVE",
-    "FIREARMS_HERO_RIFLE_FULLAUTO_TAC_4_AR_STEALTH",
-    "PROP_MELEE_CRYSTALBALL",
-    // Bangkok Mastery
-    "PROP_MELEE_MACHETE_BLOODY",
-    "FIREARMS_HERO_SHOTGUN_SEMIAUTO_ENRAM_HV_COVERT",
-    "FIREARMS_HERO_SMG_TACTICAL_TAC_SMG_S",
-    "PROP_MELEE_SYRINGE_EMETIC",
-    "PROP_MELEE_ANTIQUE_SYRINGE_LETHAL",
-    "FIREARMS_HERO_SNIPER_HEAVY_JAEGER_TIGER",
-    "PROP_DEVICE_ICA_PHONE_EXPLOSIVE",
-    "FIREARMS_HERO_PISTOL_KRUGERMEIER",
-    "PROP_DEVICE_ICA_MODULAR_REMOTE_MUSICDISTRACTION",
-    // Colorado Mastery
-    "FIREARMS_HERO_RIFLE_FULLAUTO_RS_15",
-    "FIREARMS_HERO_RIFLE_SEMIAUTO_TAC_4_SA_STEALTH",
-    "PROP_MELEE_EXPANDABLE_BATON",
-    "FIREARMS_HERO_PISTOL_TACTICAL_ICA_19_FA_STEALTH",
-    "PROP_TOOL_ELECTRICAL_KIT",
-    "FIREARMS_HERO_SNIPER_MEDIUM_SIEGER_300",
-    "PROP_DEVICE_ICA_C4_REMOTE_EXPLOSIVE",
-    // Hokkaido Mastery
-    "PROP_MELEE_SHURIKEN",
-    "FIREARMS_HERO_PISTOL_CUSTOM5MM",
-    "PROP_MELEE_NINJATONFA",
-    "PROP_MELEE_KATANA_ENGRAVED",
-    "PROP_MELEE_HIDDEN_BLADE",
-    "PROP_EXPLOSIVE_EXPLOSIVE_COMPOUND",
-    "FIREARMS_HERO_SNIPER_MEDIUM_SIEGER_300_ADVANCED",
-    "PROP_MELEE_JAPANESE_BASEBALLBAT",
-    // Starting suits
-    "TOKEN_OUTFIT_GREENLAND_HERO_TRAININGSUIT",
-    "TOKEN_OUTFIT_PARIS_HERO_PARISSUIT",
-    "TOKEN_OUTFIT_SAPIENZA_HERO_SAPIENZASUIT",
-    "TOKEN_OUTFIT_SAPIENZA_HERO_SAPIENZASUIT_NOGLASSES",
-    "TOKEN_OUTFIT_MARRAKESH_HERO_MARRAKESHSUIT",
-    "TOKEN_OUTFIT_BANGKOK_HERO_BANGKOKSUIT",
-    "TOKEN_OUTFIT_COLORADO_HERO_COLORADOSUIT",
-    "TOKEN_OUTFIT_HOKKAIDO_HERO_HOKKAIDOSUIT",
-    "TOKEN_OUTFIT_HOKKAIDO_HERO_NINJASUIT",
-    // ICA Facility Challenges
-    "PROP_TOOL_LOCK_PICK",
-    // Paris Challenges
-    "PROP_DEVICE_EXPLOSIVE_PRESENT",
-    "TOKEN_OUTFIT_HERO_SANTACLAUS_SUIT",
-    "PROP_DEVICE_LIL_FLASHY_REMOTE_FLASH",
-    "PROP_MELEE_A_NEW_BAT",
-    // Sapienza Challenges (None)
-    // Marrakesh Challenges
-    "FIREARMS_SNIPER_SIEGER_300_GHOST",
-    // Bangkok Challenges (None)
-    // Colorado Challenges (None)
-    // Hokkaido Challenges
-    "TOKEN_OUTFIT_REWARD_HERO_FALCON_ICE_SUIT",
-    "TOKEN_OUTFIT_REWARD_SNOWFESTIVAL_SUIT",
-    "FIREARMS_HERO_PISTOL_ICEBALLER",
-    "PROP_MELEE_ICE_PICK",
-    "FIREARMS_PISTOL_STRIKER",
-    // ET challenges rewards
-    "TOKEN_OUTFIT_HERO_PARISSUITANDGLOVES",
-    "TOKEN_OUTFIT_HERO_SAPIENZASUITANDGLOVES",
-    "TOKEN_OUTFIT_HERO_MARRAKESHSUITANDGLOVES",
-    "TOKEN_OUTFIT_HERO_BANGKOKSUITANDGLOVES",
-    "TOKEN_OUTFIT_HERO_COLORADOSUIT_ALTERNATIVE",
-    "TOKEN_OUTFIT_HERO_HOKKAIDOSUIT_ET_ALTERNATIVE",
-    // Escalations - Track 1 challenges rewards
-    "PROP_DEVICE_ACTIONFIGURE_PROXIMITY_EXPLOSIVE",
-    "FIREARMS_HERO_RIFLE_FULLAUTO_016_SU_SKIN06",
-    "PROP_DEVICE_ICA_RUBBERDUCK_PROXIMITY_EXPLOSIVE",
-    "PROP_MELEE_PHONE_CORD",
-    "FIREARMS_HERO_RIFLE_SEMIAUTO_011_SU_SKIN10",
-    "TOKEN_OUTFIT_SNAKE_CHARMER_SUIT",
-]
+/** The HITMAN (2016) Game of the Year upgrade, as sold for HITMAN 3. */
+const H1_GOTY: PlatformEntitlementIds = {
+    epic: ["894d1e6771044f48a8fdde934b8e443a", EPIC_WOA_STANDARD],
+    steam: ["1843460", "1829595"],
+}
 
-export const WINTERSPORTS_UNLOCKABLES = [
-    "TOKEN_OUTFIT_ARCTICPACK_SUIT",
-    "PROP_CONTAINER_SUITCASE_ARCTIC_TOOL_BOX",
-    "PROP_MELEE_SNOWBALL",
-    "PROP_MELEE_QUICKDRAW",
-    "PROP_MELEE_PITON",
-]
+export const H3_ENTITLEMENT_PLATFORM_IDS: Readonly<
+    Record<string, PlatformEntitlementIds>
+> = {
+    // HITMAN 2 Expansion Pass: New York, Haven Island and what is earned there.
+    H2_LEGACY_EXPANSION: H2_EXPANSION,
+    LOCATION_GREEDY: H2_EXPANSION,
+    LOCATION_OPULENT: H2_EXPANSION,
+    // HITMAN (2016) Game of the Year suits. The game uses the suits themselves
+    // as the entitlements of the escalations that come with them.
+    TOKEN_OUTFIT_PARIS_CLOWN: H1_GOTY,
+    TOKEN_OUTFIT_HOKKAIDO_COWBOY: H1_GOTY,
+    TOKEN_OUTFIT_MARRAKESH_DARK_SNIPER: H1_GOTY,
+    // HITMAN 3 Deluxe Pack.
+    H3_EXPANSION: {
+        epic: ["bc610b36c75442299edcbe99f6f0fb60", EPIC_WOA_DELUXE],
+        steam: ["1829591"],
+    },
+    // HITMAN 3 Seven Deadly Sins.
+    H3_DEADLYSINS_GREED: {
+        epic: ["0e8632b4cdfb415e94291d97d727b98d", EPIC_WOA_DELUXE],
+        steam: ["1829580"],
+    },
+    H3_DEADLYSINS_PRIDE: {
+        epic: ["3f9adc216dde44dda5e829f11740a0a2", EPIC_WOA_DELUXE],
+        steam: ["1829581"],
+    },
+    H3_DEADLYSINS_SLOTH: {
+        epic: ["aece009ff59441c0b526f8aa69e24cfb", EPIC_WOA_DELUXE],
+        steam: ["1829582"],
+    },
+    H3_DEADLYSINS_LUST: {
+        epic: ["dfe5aeb89976450ba1e0e2c208b63d33", EPIC_WOA_DELUXE],
+        steam: ["1829583"],
+    },
+    H3_DEADLYSINS_GLUTTONY: {
+        epic: ["30107bff80024d1ab291f9cd3bac9fac", EPIC_WOA_DELUXE],
+        steam: ["1829584"],
+    },
+    H3_DEADLYSINS_ENVY: {
+        epic: ["0403062df0d347619c8dcf043c65c02e", EPIC_WOA_DELUXE],
+        steam: ["1829585"],
+    },
+    H3_DEADLYSINS_WRATH: {
+        epic: ["9e936ed2507a473db6f53ad24d2da587", EPIC_WOA_DELUXE],
+        steam: ["1829586"],
+    },
+    // Packs that have no entitlement at all in the game data. These keys are
+    // made up by Peacock, see `UNTAGGED_UNLOCKABLES`.
+    PEACOCK_H2_WINTERSPORTS: H2_EXPANSION,
+    PEACOCK_H2_EXECUTIVE: {
+        epic: [EPIC_H2_EXECUTIVE, ...H2_EXPANSION.epic],
+        steam: H2_EXPANSION.steam,
+    },
+    PEACOCK_H2_SMARTCASUAL: {
+        epic: [EPIC_H2_EXECUTIVE, ...H2_EXPANSION.epic],
+        steam: H2_EXPANSION.steam,
+    },
+    PEACOCK_H1_REQUIEM: {
+        epic: ["e698e1a4b63947b0bc9349a5ae2dc015", EPIC_WOA_STANDARD],
+        steam: ["1843460"],
+    },
+    PEACOCK_H3_TRINITY: {
+        epic: ["5d06a6c6af9b4875b3530d5328f61287"],
+        steam: ["1829596"],
+    },
+    // Everything newer is tagged in the game data.
+    H3_VANITY_MAKESHIFTSCRAP: {
+        epic: ["08d2bc4d20754191b6c488541d2b4fa1"],
+        steam: ["2184791"],
+    },
+    H3_VANITY_CONCRETEART: {
+        epic: ["a1e9a63fa4f3425aa66b9b8fa3c9cc35"],
+        steam: ["2184790"],
+    },
+    H3_ET_SAMBUCA: {
+        epic: ["9220c020262f420da06eb46a4b1ce86f"],
+        steam: ["2828470"],
+    },
+    H3_ET_PENICILLIN: {
+        epic: ["6cdf07da030d4f66acd50eaf3cd234c7"],
+        steam: ["2973650"],
+    },
+    // because the original Penicillin DLC got delisted, you can either own the
+    // items through that DLC, or by the sports pack which also has its items
+    H3_ET_PENICILLIN_ITEMS: {
+        epic: [
+            "6cdf07da030d4f66acd50eaf3cd234c7",
+            "16bcef4f91674b00ba3d7f2d4f629cec",
+        ],
+        steam: ["2973650", "4542910"],
+    },
+    H3_ET_TOMORROWLAND: {
+        epic: ["f04198e0ffcf49079b5ec77bb6b66891"],
+        steam: ["3110360"],
+    },
+    H3_ET_LAMBIC: {
+        epic: ["70a9afcc8de84b6ab0f2b45b2018559b"],
+        steam: ["3254350"],
+    },
+    H3_ET_FRENCHMARTINI: {
+        epic: ["256eeeb3d8044aa1840e1606d268e0b2"],
+        steam: ["3711140"],
+    },
+    H3_ET_BAIJU: {
+        epic: ["04cb1b3e5b424308be25236f6bc1b2fb"],
+        steam: ["3957470"],
+    },
+    H3_ET_BELLINI: {
+        epic: ["0047ddcd5e6846e881f1037c1416e3d9"],
+        steam: ["4097630"],
+    },
+    H3_ET_FILUR: {
+        epic: ["b135c766d25948c39d7dd316dbc4db53"],
+        steam: ["4328240"],
+    },
+    H3_VANITY_SPORT: {
+        epic: ["16bcef4f91674b00ba3d7f2d4f629cec"],
+        steam: ["4542910"],
+    },
+    H3_ET_POMADA: {
+        epic: ["d51a3a65928841d5b4cabad20a865006"],
+        steam: ["4621250"],
+    },
+    H3_VANITY_EG04: {
+        epic: ["7b3bf47c436644ea8fea4f95317d431c"],
+        steam: ["4944070"],
+    },
+    H3_ET_GREENTINI: {
+        epic: ["d396d245e23a401b8422116db9026a27"],
+        steam: ["4911210"],
+    },
+    H3_VANITY_EG05: {
+        epic: ["34cd5f9f19ab44cc8766089dab207bf0"],
+        steam: ["5235600"],
+    },
+    H3_ET_SHAMROCK: {
+        epic: ["4bbcb2ba387642e694d3c9c9b74b4919"],
+        steam: ["5235590"],
+    },
+    H3_VANITY_EG06: {
+        epic: ["87468ebe8a6e4fc98a4517ca8480d51a"],
+        steam: ["5494910"],
+    },
+}
 
-export const EXECUTIVE_UNLOCKABLES = [
-    "FIREARMS_HERO_PISTOL_TACTICAL_ICA_19_BLACK_LILLY",
-    "TOKEN_OUTFIT_MIDNIGHT_BLACK_COLLECTORS",
-    "PROP_CONTAINER_SUITCASE_ICA_DELUXE",
-]
+/**
+ * The few unlockables whose entitlement can't be worked out from the game
+ * data: they predate `Properties.Entitlements`, and they are simply handed to
+ * owners instead of being a challenge or mastery reward, so there is no
+ * contract or location to take the entitlement from.
+ *
+ * Keyed by the entitlement (see `H3_ENTITLEMENT_PLATFORM_IDS`) they need.
+ * None of this has changed since 2021, new content doesn't end up here.
+ */
+const UNTAGGED_UNLOCKABLES: Readonly<Record<string, readonly string[]>> = {
+    // HITMAN 2 - Winter Sports Pack
+    PEACOCK_H2_WINTERSPORTS: [
+        "TOKEN_OUTFIT_ARCTICPACK_SUIT",
+        "PROP_CONTAINER_SUITCASE_ARCTIC_TOOL_BOX",
+        "PROP_MELEE_SNOWBALL",
+        "PROP_MELEE_QUICKDRAW",
+        "PROP_MELEE_PITON",
+    ],
+    // HITMAN 2 - Executive Pack
+    PEACOCK_H2_EXECUTIVE: [
+        "FIREARMS_HERO_PISTOL_TACTICAL_ICA_19_BLACK_LILLY",
+        "TOKEN_OUTFIT_MIDNIGHT_BLACK_COLLECTORS",
+        "PROP_CONTAINER_SUITCASE_ICA_DELUXE",
+    ],
+    // HITMAN 2 - Smart Casual Pack
+    PEACOCK_H2_SMARTCASUAL: [
+        "TOKEN_OUTFIT_URBAN_CLASSIC",
+        "PROP_DEVICE_ICA_REMOTE_FLASH_PHONE",
+        "PROP_MELEE_BLACK_PHONE_CORD",
+    ],
+    // HITMAN (2016) - Requiem Pack
+    PEACOCK_H1_REQUIEM: [
+        "TOKEN_OUTFIT_LEGACY_HERO_REQUIEMSUIT",
+        "PROP_DEVICE_SONYPREORDER_WHITE_RUBBERDUCK_REMOTE_EXPLOSIVE",
+        "FIREARMS_HERO_PISTOL_TACTICAL_015_SU_SKIN05",
+    ],
+    // HITMAN 3 - Trinity Pack
+    PEACOCK_H3_TRINITY: [
+        "TOKEN_OUTFIT_HERO_BIRTH_SUIT",
+        "FIREARMS_PISTOL_BIRTH_BALLER",
+        "PROP_CONTAINER_SUITCASE_BIRTH",
+        "TOKEN_OUTFIT_HERO_LIFE_SUIT",
+        "FIREARMS_PISTOL_LIFE_BALLER",
+        "PROP_CONTAINER_SUITCASE_LIFE",
+        "FIREARMS_PISTOL_DEATH_BALLER",
+        "TOKEN_OUTFIT_HERO_DEATH_SUIT",
+        "PROP_CONTAINER_SUITCASE_DEATH",
+    ],
+    // The starting suits of New York and Haven Island
+    LOCATION_GREEDY: ["TOKEN_OUTFIT_GREEDY_HERO_GREEDYSUIT"],
+    LOCATION_OPULENT: ["TOKEN_OUTFIT_OPULENT_HERO_OPULENTSUIT"],
+}
 
-export const SMART_CASUAL_UNLOCKABLES = [
-    "TOKEN_OUTFIT_URBAN_CLASSIC",
-    "PROP_DEVICE_ICA_REMOTE_FLASH_PHONE",
-    "PROP_MELEE_BLACK_PHONE_CORD",
-]
+const UNTAGGED_UNLOCKABLE_ENTITLEMENTS = new Map<string, string>()
 
-export const DELUXE_UNLOCKABLES = [
-    // dubai
-    "PROP_CONTAINER_SUITCASE_GOLDEN",
-    "TOKEN_OUTFIT_HERO_GOLDEN_DEVIL_SUIT",
-    "FIREARMS_SMG_TACTICAL_DAK_DTI_GOLD_COVERT",
-    // dartmoor
-    "HUNTING_SHOTGUN_REWARD_DELUXE",
-    "TOKEN_OUTFIT_HERO_HUNTING_SUIT",
-    "PROP_CONTAINER_SUITCASE_HUNTING",
-    // berlin
-    "FIREARMS_PISTOL_DARTGUN_SEDATIVE_ASYLUM",
-    "PROP_MELEE_LEATHERBELT_ASYLUM",
-    "TOKEN_OUTFIT_HERO_ASYLUM_SUIT",
-    // chongkoats
-    "TOKEN_OUTFIT_HERO_CHINESE_SUIT",
-    "FIREARMS_SNIPER_CHINESE_DRAGON",
-    "PROP_CONTAINER_SUITCASE_CHINESE",
-    // mendozer
-    "TOKEN_OUTFIT_HERO_GURU_SUIT",
-    "PROP_EMETIC_POISON_PEN_SYRINGE_GURU",
-    "PROP_GAS_GRENADE_EMETIC_GURU",
-    // *throws up* romania
-    "FIREARMS_SNIPER_SIEGER_300_WHITE_NINJA",
-    "PROP_MELEE_KATANA_WHITE_NINJA",
-    "TOKEN_OUTFIT_HERO_WHITE_NINJA_SUIT",
-]
+for (const [entitlement, unlockables] of Object.entries(UNTAGGED_UNLOCKABLES)) {
+    for (const id of unlockables) {
+        UNTAGGED_UNLOCKABLE_ENTITLEMENTS.set(id, entitlement)
+    }
+}
 
-export const SIN_GREED_UNLOCKABLES = [
-    "PROP_MELEE_CANE_GREED",
-    "PROP_TOOL_GREED_COIN",
-    "TOKEN_OUTFIT_HERO_GREED_SUIT",
-]
+const PLATFORM_IDS_BY_ENTITLEMENT = new Map<string, readonly string[]>(
+    Object.entries(H3_ENTITLEMENT_PLATFORM_IDS).map(([entitlement, ids]) => [
+        entitlement,
+        [...ids.epic, ...ids.steam],
+    ]),
+)
 
-export const SIN_PRIDE_UNLOCKABLES = [
-    "PROP_MELEE_PRIDE_SABER",
-    "FIREARMS_SNIPER_PRIDE",
-    "TOKEN_OUTFIT_HERO_PRIDE_SUIT",
-]
+/**
+ * What a player has to own to be allowed an unlockable: a list of
+ * alternatives, each of which is a list of in-game entitlements.
+ * The player needs every entitlement of at least one alternative.
+ */
+export type EntitlementRequirement = readonly (readonly string[])[]
 
-export const SIN_SLOTH_UNLOCKABLES = [
-    "PROP_DEVICE_AUDIO_SEDATIVE_MINE_SLOTH",
-    "FIREARMS_HERO_SMG_DAKX2_COVERT_SLOTH",
-    "TOKEN_OUTFIT_HERO_SLOTH_SUIT",
-]
+/**
+ * Gets the entitlements that an unlockable asks for by itself, without
+ * looking at where it is earned. Entitlements that we have no platform IDs
+ * for are left out.
+ */
+function getOwnEntitlements(unlockable: Unlockable): string[] {
+    const untagged = UNTAGGED_UNLOCKABLE_ENTITLEMENTS.get(unlockable.Id)
 
-export const SIN_LUST_UNLOCKABLES = [
-    "TOKEN_OUTFIT_HERO_LUST_SUIT",
-    "PROP_DEVICE_REMOTE_EXPLOSIVE_LUST",
-    "FIREARMS_PISTOL_DARTGUN_BLINDING_LUST",
-]
+    if (untagged) {
+        return [untagged]
+    }
 
-export const SIN_GLUTTONY_UNLOCKABLES = [
-    "TOKEN_OUTFIT_HERO_GLUTTONY_SUIT",
-    "PROP_POISON_SEDATIVE_GUM_GLUTTONY",
-    "FIREARMS_HERO_SHOTGUN_SAWED_OFF_GLUTTONY",
-]
+    // Some unlockables are entitlements in their own right.
+    if (PLATFORM_IDS_BY_ENTITLEMENT.has(unlockable.Id)) {
+        return [unlockable.Id]
+    }
 
-export const SIN_ENVY_UNLOCKABLES = [
-    "TOKEN_OUTFIT_HERO_ENVY_SUIT",
-    "FIREARMS_SNIPER_JAEGER_7_TUATARA_ENVY",
-    "PROP_MELEE_DAGGER_ENVY",
-]
+    return (unlockable.Properties.Entitlements ?? []).filter((entitlement) =>
+        PLATFORM_IDS_BY_ENTITLEMENT.has(entitlement),
+    )
+}
 
-export const SIN_WRATH_UNLOCKABLES = [
-    "TOKEN_OUTFIT_HERO_WRATH_SUIT",
-    "PROP_DEVICE_PROXIMITY_FLASH_WRATH",
-    "FIREARMS_HERO_RIFLE_SHASKA_A33_WRATH",
-]
+/**
+ * Checks if an unlockable is part of a DLC, meaning it is given to players
+ * that own the DLC rather than being unlocked through gameplay.
+ *
+ * @param unlockable The unlockable.
+ */
+export function isDlcUnlockable(unlockable: Unlockable): boolean {
+    return getOwnEntitlements(unlockable).length > 0
+}
 
-export const TRINITY_UNLOCKABLES = [
-    "TOKEN_OUTFIT_HERO_BIRTH_SUIT",
-    "FIREARMS_PISTOL_BIRTH_BALLER",
-    "PROP_CONTAINER_SUITCASE_BIRTH",
-    "TOKEN_OUTFIT_HERO_LIFE_SUIT",
-    "FIREARMS_PISTOL_LIFE_BALLER",
-    "PROP_CONTAINER_SUITCASE_LIFE",
-    "FIREARMS_PISTOL_DEATH_BALLER",
-    "TOKEN_OUTFIT_HERO_DEATH_SUIT",
-    "PROP_CONTAINER_SUITCASE_DEATH",
-]
+/**
+ * Works out what a player has to own to be allowed an unlockable.
+ *
+ * This is meant to be called once per unlockable, with the result being kept
+ * (see `InventoryService`), not every time an inventory is built.
+ *
+ * @param unlockable The unlockable.
+ * @param sources The ways the unlockable can be earned: one entry for each
+ *                contract of a challenge that rewards it and for each mastery
+ *                track that rewards it, holding the entitlements needed to
+ *                play that contract or location.
+ * @returns The requirement, or undefined if there isn't one that we can check.
+ */
+export function getEntitlementRequirement(
+    unlockable: Unlockable,
+    sources?: readonly (readonly string[])[],
+): EntitlementRequirement | undefined {
+    const own = getOwnEntitlements(unlockable)
 
-export const MAKESHIFT_UNLOCKABLES = [
-    "FIREARMS_HERO_PISTOL_MAKESHIFT",
-    "FIREARMS_HERO_SHOTGUN_MAKESHIFT",
-    "FIREARMS_HERO_RIFLE_MAKESHIFT",
-    "FIREARMS_HERO_SMG_TAC_SMG_MAKESHIFT",
-    "FIREARMS_HERO_SNIPER_MAKESHIFT",
-    "PROP_MELEE_KATANA_MAKESHIFT",
-    "TOKEN_OUTFIT_HERO_MAKESHIFT",
-]
+    if (own.length > 0) {
+        return [own]
+    }
 
-export const CONCRETEART_UNLOCKABLES = [
-    "FIREARMS_HERO_PISTOL_CONCRETEART",
-    "FIREARMS_HERO_SHOTGUN_CONCRETEART",
-    "FIREARMS_HERO_RIFLE_CONCRETEART",
-    "FIREARMS_HERO_SMG_TAC_SMG_CONCRETEART",
-    "FIREARMS_HERO_SNIPER_CONCRETEART",
-    "PROP_MELEE_BASEBALLBAT_CONCRETEART",
-    "TOKEN_OUTFIT_HERO_CONCRETEART",
-]
+    if (!sources?.length) {
+        return undefined
+    }
 
-export const SAMBUCA_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_SB_PATCH_SUIT",
-    "PROP_EXPLOSIVE_PEN_SAMBUCA",
-    "PROP_GADGET_ROBOT_FLASH_SAMBUCA",
-    "PROP_MELEE_BLACK_PHONE_CORD_SAMBUCA",
-]
+    const alternatives: string[][] = []
 
-export const PENICILLIN_UNLOCKABLES = ["TOKEN_OUTFIT_REWARD_HERO_PEN_COAT_SUIT"]
+    for (const source of sources) {
+        const entitlements = source.filter((entitlement) =>
+            PLATFORM_IDS_BY_ENTITLEMENT.has(entitlement),
+        )
 
-export const PENICILLIN_ITEMS_UNLOCKABLES = [
-    "PROP_MELEE_STRENGTHBAND_PENICILLIN",
-    "PROP_MELEE_KETTLEBELL_PENICILLIN",
-    "PROP_MELEE_CANE_PENICILLIN",
-]
+        if (entitlements.length === 0) {
+            // It can be earned somewhere that we don't lock, so it is free.
+            return undefined
+        }
 
-export const TOMORROWLAND_UNLOCKABLES = [
-    "TOKEN_OUTFIT_TOMORROWLAND_DJSUIT_REWARD",
-    "PROP_MELEE_SHURIKEN_LP_TOMORROWLAND",
-    "PROP_EXPLOSIVE_GRENADE_FLASH_TOMORROWLAND",
-    "PROP_CONTAINER_SUITCASE_DJ_BAG",
-]
+        alternatives.push(entitlements)
+    }
 
-export const LAMBIC_UNLOCKABLES = [
-    "TOKEN_OUTFIT_LAMBIC_KICKBOXER_REWARD",
-    "FIREARMS_HERO_SMG_HX_10_LAMBIC",
-    "PROP_MELEE_KUKRI_KNIFE_LAMBIC",
-    "PROP_MELEE_VHS_LAMBIC",
-]
+    return alternatives
+}
 
-export const FRENCHMARTINI_UNLOCKABLES = [
-    "TOKEN_OUTFIT_FRENCHMARTINI_POKER_REWARD",
-    "TOKEN_PROP_MELEE_FIBERWIRE_ROPE",
-    "TOKEN_PROP_TOOL_COIN_POKERCHIP_FRENCHMARTINI",
-    "FIREARMS_HERO_PISTOL_HWK_99_FRENCHMARTINI",
-]
-
-export const BAIJU_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_YELLOW_TRACKSUIT",
-    "TOKEN_PROP_MELEE_KALI_STICKS",
-    "TOKEN_PROP_MELEE_JADE_DAGGER",
-    "TOKEN_PROP_MELEE_SCISSORS_BAIJU",
-]
-
-export const BELLINI_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_BELLINI_EMINEM",
-    "FIREARMS_HERO_PISTOL_BELLINI_A",
-    "TOKEN_PROP_MELEE_JAR_BELLINI_A",
-    "PROP_DEVICE_BELLINI_FIGURE_REMOTE_EXPLOSIVE",
-]
-
-export const FILUR_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_FILUR_OUTBREAK",
-    "FIREARMS_HERO_PISTOL_FILUR",
-    "TOKEN_PROP_MELEE_SICKLE_FILUR",
-    "TOKEN_PROP_TOOL_KEYCARD_HACKER_FILUR",
-]
-
-export const SPORT_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_SPORTSPACK_COACH",
-    "TOKEN_OUTFIT_REWARD_HERO_SPORTSPACK_JERSEY02",
-    "TOKEN_OUTFIT_REWARD_HERO_SPORTSPACK_JERSEY03",
-    "PROP_CONTAINER_SUITCASE_SPORTSPACK_A",
-    "TOKEN_PROP_MELEE_FIBERWIRE_SPORTSPACK_MEDAL_A",
-    "TOKEN_PROP_MELEE_SPORTSPACK_TROPHY_A",
-    "FIREARMS_SNIPER_SPORTSPACK_RIFLE_A",
-    "FIREARMS_HERO_PISTOL_SPORTSPACK_AIR_A",
-    "TOKEN_PROP_DEVICE_SPORT_A_RUBBERDUCK_REMOTE_KNOCKDOWN",
-]
-
-export const POMADA_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_POMADA_ZIGZAGSUIT",
-    "FIREARMS_HERO_RIFLE_TAC_4_AUTO_POMADA",
-    "PROP_GADGET_DISTRACTION_RADIO_POMADA",
-    "PROP_MELEE_KNIFE_POMADA",
-]
-
-export const EG04_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_EG04_DLC_A",
-    "TOKEN_OUTFIT_REWARD_HERO_EG04_DLC_B",
-    "TOKEN_OUTFIT_REWARD_HERO_EG04_DLC_C",
-    "FIREARMS_HERO_SNIPER_EG04",
-    "FIREARMS_HERO_PISTOL_EG04",
-    "TOKEN_PROP_MELEE_EG04_SUNCREAM",
-    "TOKEN_PROP_MELEE_EG04_WATER_BALLOON",
-    "PROP_CONTAINER_SUITCASE_EG04_A",
-    "TOKEN_PROP_MELEE_EG04_CROQUET_MALLET",
-]
-
-export const GREENTINI_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_GREENTINI_DLC_A",
-    "TOKEN_OUTFIT_REWARD_HERO_GREENTINI_DLC_B",
-    "FIREARMS_HERO_PISTOL_TACTICAL_ICA_19_FA_STEALTH_GREENTINI",
-    "PROP_CONTAINER_SUITCASE_GREENTINI_A",
-    "TOKEN_PROP_TOOL_GREENTINI_COOKIE_A",
-    "PROP_MELEE_GREENTINI_MICROPHONE_A",
-]
-
-export const EG05_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_EG05_DLC_A",
-    "TOKEN_OUTFIT_REWARD_HERO_EG05_DLC_B",
-    "TOKEN_OUTFIT_REWARD_HERO_EG05_DLC_C",
-    "FIREARMS_HERO_PISTOL_EG05_A",
-    "FIREARMS_HERO_PISTOL_EG05_B",
-    "TOKEN_PROP_MELEE_EG05_SWORD",
-    "TOKEN_PROP_MELEE_EG05_KNIFE",
-    "TOKEN_PROP_MELEE_EG05_COMIC_BOOK",
-    "TOKEN_PROP_MELEE_EG05_CANE",
-]
-
-export const SHAMROCK_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_SHAMROCK_DLC_A",
-    "TOKEN_OUTFIT_REWARD_HERO_SHAMROCK_DLC_B",
-    "FIREARMS_HERO_SHOTGUN_SHAMROCK",
-    "TOKEN_PROP_MELEE_SHAMROCK_CONTROLLER",
-    "TOKEN_PROP_MELEE_SHAMROCK_STREAM_BOARD",
-    "TOKEN_PROP_GADGET_SHAMROCK_BLIND_BOX",
-]
-
-export const EG06_UNLOCKABLES = [
-    "TOKEN_OUTFIT_REWARD_HERO_EG06_DLC_A",
-    "TOKEN_OUTFIT_REWARD_HERO_EG06_DLC_B",
-    "TOKEN_OUTFIT_REWARD_HERO_EG06_DLC_C",
-    "FIREARMS_HERO_PISTOL_EG06",
-    "FIREARMS_HERO_RIFLE_FULLAUTO_EG06",
-    "TOKEN_PROP_MELEE_EG06_DRUMSTICK",
-    "TOKEN_PROP_TOOL_EG06_PLECTRUM",
-    "TOKEN_PROP_MELEE_EG06_GUITAR",
-    "TOKEN_PROP_EXPLOSIVE_EG06_PYROTECHNICS",
-]
+/**
+ * Checks if a player's platform entitlements satisfy a requirement.
+ *
+ * @param requirement The requirement, from {@link getEntitlementRequirement}.
+ * @param platformEntitlements The platform entitlements that the player owns.
+ */
+export function meetsEntitlementRequirement(
+    requirement: EntitlementRequirement,
+    platformEntitlements: readonly string[],
+): boolean {
+    return requirement.some((alternative) =>
+        alternative.every((entitlement) =>
+            PLATFORM_IDS_BY_ENTITLEMENT.get(entitlement)?.some((id) =>
+                platformEntitlements.includes(id),
+            ),
+        ),
+    )
+}
 
 export const brokenItems = [
     // duped dart gun (thanks IOI)

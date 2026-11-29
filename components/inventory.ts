@@ -20,41 +20,11 @@ import { getConfig, getVersionedConfig } from "./configSwizzleManager"
 import type { GameVersion, Unlockable, UserProfile } from "./types/types"
 import {
     brokenItems,
-    CONCRETEART_UNLOCKABLES,
-    BAIJU_UNLOCKABLES,
-    BELLINI_UNLOCKABLES,
-    DELUXE_UNLOCKABLES,
-    EXECUTIVE_UNLOCKABLES,
-    FRENCHMARTINI_UNLOCKABLES,
-    H1_GOTY_UNLOCKABLES,
-    H1_REQUIEM_UNLOCKABLES,
-    H2_RACCOON_STINGRAY_UNLOCKABLES,
-    LAMBIC_UNLOCKABLES,
-    MAKESHIFT_UNLOCKABLES,
-    PENICILLIN_UNLOCKABLES,
-    PENICILLIN_ITEMS_UNLOCKABLES,
-    SAMBUCA_UNLOCKABLES,
-    SIN_ENVY_UNLOCKABLES,
-    SIN_GLUTTONY_UNLOCKABLES,
-    SIN_GREED_UNLOCKABLES,
-    SIN_LUST_UNLOCKABLES,
-    SIN_PRIDE_UNLOCKABLES,
-    SIN_SLOTH_UNLOCKABLES,
-    SIN_WRATH_UNLOCKABLES,
-    SMART_CASUAL_UNLOCKABLES,
-    TOMORROWLAND_UNLOCKABLES,
-    TRINITY_UNLOCKABLES,
-    WINTERSPORTS_UNLOCKABLES,
-    FILUR_UNLOCKABLES,
-    SPORT_UNLOCKABLES,
-    POMADA_UNLOCKABLES,
-    EG04_UNLOCKABLES,
-    GREENTINI_UNLOCKABLES,
-    EG05_UNLOCKABLES,
-    SHAMROCK_UNLOCKABLES,
-    EG06_UNLOCKABLES,
+    type EntitlementRequirement,
+    getEntitlementRequirement,
+    isDlcUnlockable,
+    meetsEntitlementRequirement,
 } from "./ownership"
-import { EPIC_NAMESPACE_2016 } from "./platformEntitlements"
 import type { Controller } from "./controller"
 import { getUserData } from "./databaseHandler"
 import assert from "assert"
@@ -68,42 +38,6 @@ export const ISOLATED_UNLOCKABLES_EXEMPT = [
     "TOKEN_OUTFIT_HERO_MINININJA_SUIT", // Futo Suit
     "TOKEN_OUTFIT_HERO_FREEDOMFIGHTERS_SUIT", // Freedom Phantom Suit
     "TOKEN_OUTFIT_HERO_LYNCH_SUIT", // Lynch Suit
-]
-
-const DELUXE_DATA = [
-    ...CONCRETEART_UNLOCKABLES,
-    ...DELUXE_UNLOCKABLES,
-    ...EXECUTIVE_UNLOCKABLES,
-    ...SMART_CASUAL_UNLOCKABLES,
-    ...H1_GOTY_UNLOCKABLES,
-    ...H1_REQUIEM_UNLOCKABLES,
-    ...H2_RACCOON_STINGRAY_UNLOCKABLES,
-    ...MAKESHIFT_UNLOCKABLES,
-    ...SIN_ENVY_UNLOCKABLES,
-    ...SIN_GLUTTONY_UNLOCKABLES,
-    ...SIN_GREED_UNLOCKABLES,
-    ...SIN_LUST_UNLOCKABLES,
-    ...SIN_PRIDE_UNLOCKABLES,
-    ...SIN_SLOTH_UNLOCKABLES,
-    ...SIN_WRATH_UNLOCKABLES,
-    ...TRINITY_UNLOCKABLES,
-    ...WINTERSPORTS_UNLOCKABLES,
-    ...SAMBUCA_UNLOCKABLES,
-    ...PENICILLIN_UNLOCKABLES,
-    ...PENICILLIN_ITEMS_UNLOCKABLES,
-    ...TOMORROWLAND_UNLOCKABLES,
-    ...LAMBIC_UNLOCKABLES,
-    ...FRENCHMARTINI_UNLOCKABLES,
-    ...BAIJU_UNLOCKABLES,
-    ...BELLINI_UNLOCKABLES,
-    ...FILUR_UNLOCKABLES,
-    ...SPORT_UNLOCKABLES,
-    ...POMADA_UNLOCKABLES,
-    ...EG04_UNLOCKABLES,
-    ...GREENTINI_UNLOCKABLES,
-    ...EG05_UNLOCKABLES,
-    ...SHAMROCK_UNLOCKABLES,
-    ...EG06_UNLOCKABLES,
 ]
 
 /**
@@ -133,6 +67,15 @@ export class InventoryService {
         h3: new Map<string, Unlockable>(),
     }
 
+    /**
+     * What a player has to own to be allowed each unlockable, by unlockable ID.
+     * Unlockables that anyone may have are not in here.
+     * Built the first time it is needed, see {@link getEntitlementRequirements}.
+     */
+    private entitlementRequirements:
+        | Map<string, EntitlementRequirement>
+        | undefined
+
     constructor(private readonly controller: Controller) {}
 
     /**
@@ -149,6 +92,117 @@ export class InventoryService {
      */
     clearInventoryCache(): void {
         this.inventoryUserCache.clear()
+        this.entitlementRequirements = undefined
+    }
+
+    /**
+     * Works out which unlockables are locked behind an entitlement.
+     *
+     * An unlockable either names its entitlements itself, or takes them from
+     * where it is earned. (E.g. challenge drop -> the challenge's contracts ->
+     * contract entitlements.)
+     */
+    private getEntitlementRequirements(): Map<string, EntitlementRequirement> {
+        if (this.entitlementRequirements) {
+            return this.entitlementRequirements
+        }
+
+        const gameVersion: GameVersion = "h3"
+        const { challengeService, masteryService } = this.controller
+
+        /** Unlockable ID to the entitlements of each place it is earned in. */
+        const sources = new Map<string, string[][]>()
+
+        const addSource = (unlockableId: string, entitlements: string[]) => {
+            if (!sources.has(unlockableId)) {
+                sources.set(unlockableId, [])
+            }
+
+            sources.get(unlockableId)!.push(entitlements)
+        }
+
+        const contractEntitlements = new Map<string, string[]>()
+
+        const getContractEntitlements = (contractId: string): string[] => {
+            if (!contractEntitlements.has(contractId)) {
+                contractEntitlements.set(
+                    contractId,
+                    this.controller.resolveContract(contractId, gameVersion)
+                        ?.Metadata.Entitlements ?? [],
+                )
+            }
+
+            return contractEntitlements.get(contractId)!
+        }
+
+        for (const challengeId of challengeService.getChallengeIds(
+            gameVersion,
+        )) {
+            const challenge = challengeService.getChallengeById(
+                challengeId,
+                gameVersion,
+            )
+
+            if (!challenge?.Drops?.length) {
+                continue
+            }
+
+            const contractIds = challenge.InclusionData?.ContractIds ?? []
+
+            // A challenge that isn't tied to specific contracts can be done
+            // anywhere, as far as we can tell, so it needs no entitlements.
+            const challengeSources =
+                contractIds.length > 0
+                    ? contractIds.map(getContractEntitlements)
+                    : [[]]
+
+            for (const dropId of challenge.Drops) {
+                for (const entitlements of challengeSources) {
+                    addSource(dropId, entitlements)
+                }
+            }
+        }
+
+        // make sure the unlockables are loaded
+        this.getUnlockableById("", gameVersion)
+
+        const requirements = new Map<string, EntitlementRequirement>()
+
+        for (const unlockable of this.unlockableCaches[gameVersion].values()) {
+            if (!unlockable.Properties) {
+                continue
+            }
+
+            const mastery = masteryService.getMasteryForUnlockable(
+                unlockable,
+                gameVersion,
+            )
+
+            if (mastery) {
+                addSource(
+                    unlockable.Id,
+                    this.getUnlockableById(mastery.Location, gameVersion)
+                        ?.Properties.Entitlements ?? [],
+                )
+            }
+
+            const requirement = getEntitlementRequirement(
+                unlockable,
+                sources.get(unlockable.Id),
+            )
+
+            if (requirement) {
+                requirements.set(unlockable.Id, requirement)
+            }
+        }
+
+        log(
+            LogLevel.DEBUG,
+            `${requirements.size} unlockables are locked behind an entitlement`,
+        )
+
+        this.entitlementRequirements = requirements
+        return requirements
     }
 
     /**
@@ -365,7 +419,7 @@ export class InventoryService {
                 const isEvergreen =
                     unlockable.Type === "evergreenmastery" ||
                     unlockable.Subtype === "evergreen"
-                const isDeluxe = DELUXE_DATA.includes(unlockable.Id)
+                const isDeluxe = isDlcUnlockable(unlockable)
 
                 if (isEvergreen || isDeluxe || grantContractDrop) {
                     acc[0].push(unlockable)
@@ -390,6 +444,11 @@ export class InventoryService {
      * Filters allowed unlockables
      */
     private filterAllowedContent(gameVersion: GameVersion, entP: string[]) {
+        // The older games are no longer sold, so there is nothing to own in
+        // them and everyone gets everything.
+        const requirements =
+            gameVersion === "h3" ? this.getEntitlementRequirements() : undefined
+
         return function (unlockContainer?: {
             InstanceId: string
             ProfileId: string
@@ -417,10 +476,7 @@ export class InventoryService {
                 return true
             }
 
-            const e = entP
-            const { Id: id } = unlockContainer!.Unlockable
-
-            if (!e) {
+            if (!entP) {
                 return false
             }
 
@@ -428,274 +484,11 @@ export class InventoryService {
                 return false
             }
 
-            // This way of doing entitlements is a mess, redo this! - AF
-            if (gameVersion === "h3") {
-                if (WINTERSPORTS_UNLOCKABLES.includes(id)) {
-                    return (
-                        e.includes("afa4b921503f43339c360d4b53910791") ||
-                        e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                        e.includes("1829590")
-                    )
-                }
+            const requirement = requirements?.get(unlockContainer.Unlockable.Id)
 
-                if (EXECUTIVE_UNLOCKABLES.includes(id)) {
-                    return (
-                        e.includes("6408de14f7dc46b9a33adcf6cbc4d159") ||
-                        e.includes("afa4b921503f43339c360d4b53910791") ||
-                        e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                        e.includes("1829590")
-                    )
-                }
-
-                if (SMART_CASUAL_UNLOCKABLES.includes(id)) {
-                    return (
-                        e.includes("6408de14f7dc46b9a33adcf6cbc4d159") ||
-                        e.includes("afa4b921503f43339c360d4b53910791") ||
-                        e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                        e.includes("1829590")
-                    )
-                }
-
-                if (H1_REQUIEM_UNLOCKABLES.includes(id)) {
-                    return (
-                        e.includes("e698e1a4b63947b0bc9349a5ae2dc015") ||
-                        e.includes("a3509775467d4d6a8a7adffe518dc204") || // WoA Standard
-                        e.includes("1843460")
-                    )
-                }
-
-                if (H1_GOTY_UNLOCKABLES.includes(id)) {
-                    return (
-                        e.includes("894d1e6771044f48a8fdde934b8e443a") ||
-                        e.includes("a3509775467d4d6a8a7adffe518dc204") || // WoA Standard
-                        e.includes("1843460") ||
-                        e.includes("1829595")
-                    )
-                }
-
-                if (H2_RACCOON_STINGRAY_UNLOCKABLES.includes(id)) {
-                    return (
-                        e.includes("afa4b921503f43339c360d4b53910791") ||
-                        e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                        e.includes("1829590")
-                    )
-                }
-            } else if (gameVersion === "h2") {
-                if (WINTERSPORTS_UNLOCKABLES.includes(id)) {
-                    return e.includes("957693")
-                }
-            } else if (
-                // @ts-expect-error The types do actually overlap, but there is no way to show that.
-                gameVersion === "h1" &&
-                (e.includes("0a73eaedcac84bd28b567dbec764c5cb") ||
-                    e.includes(EPIC_NAMESPACE_2016))
-            ) {
-                // h1 EGS
-                if (
-                    H1_REQUIEM_UNLOCKABLES.includes(id) ||
-                    H1_GOTY_UNLOCKABLES.includes(id)
-                ) {
-                    return e.includes("81aecb49a60b47478e61e1cbd68d63c5")
-                }
-            }
-
-            if (DELUXE_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("bc610b36c75442299edcbe99f6f0fb60") ||
-                    e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                    e.includes("1829591")
-                )
-            }
-
-            if (SIN_GREED_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("0e8632b4cdfb415e94291d97d727b98d") ||
-                    e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                    e.includes("1829580")
-                )
-            }
-
-            if (SIN_PRIDE_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("3f9adc216dde44dda5e829f11740a0a2") ||
-                    e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                    e.includes("1829581")
-                )
-            }
-
-            if (SIN_SLOTH_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("aece009ff59441c0b526f8aa69e24cfb") ||
-                    e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                    e.includes("1829582")
-                )
-            }
-
-            if (SIN_LUST_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("dfe5aeb89976450ba1e0e2c208b63d33") ||
-                    e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                    e.includes("1829583")
-                )
-            }
-
-            if (SIN_GLUTTONY_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("30107bff80024d1ab291f9cd3bac9fac") ||
-                    e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                    e.includes("1829584")
-                )
-            }
-
-            if (SIN_ENVY_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("0403062df0d347619c8dcf043c65c02e") ||
-                    e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                    e.includes("1829585")
-                )
-            }
-
-            if (SIN_WRATH_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("9e936ed2507a473db6f53ad24d2da587") ||
-                    e.includes("84a1a6fda4fb48afbb78ee9b2addd475") || // WoA Deluxe
-                    e.includes("1829586")
-                )
-            }
-
-            if (TRINITY_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("5d06a6c6af9b4875b3530d5328f61287") ||
-                    e.includes("1829596")
-                )
-            }
-
-            if (MAKESHIFT_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("08d2bc4d20754191b6c488541d2b4fa1") ||
-                    e.includes("2184791")
-                )
-            }
-
-            if (CONCRETEART_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("a1e9a63fa4f3425aa66b9b8fa3c9cc35") ||
-                    e.includes("2184790")
-                )
-            }
-
-            if (SAMBUCA_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("9220c020262f420da06eb46a4b1ce86f") ||
-                    e.includes("2828470")
-                )
-            }
-
-            const H3_ET_PENICILLIN_owned =
-                e.includes("6cdf07da030d4f66acd50eaf3cd234c7") ||
-                e.includes("2973650")
-
-            const H3_VANITY_SPORT_owned =
-                e.includes("16bcef4f91674b00ba3d7f2d4f629cec") ||
-                e.includes("4542910")
-
-            if (PENICILLIN_UNLOCKABLES.includes(id)) {
-                return H3_ET_PENICILLIN_owned
-            }
-
-            if (PENICILLIN_ITEMS_UNLOCKABLES.includes(id)) {
-                return H3_ET_PENICILLIN_owned || H3_VANITY_SPORT_owned
-            }
-
-            if (TOMORROWLAND_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("f04198e0ffcf49079b5ec77bb6b66891") ||
-                    e.includes("3110360")
-                )
-            }
-
-            if (LAMBIC_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("70a9afcc8de84b6ab0f2b45b2018559b") ||
-                    e.includes("3254350")
-                )
-            }
-
-            if (FRENCHMARTINI_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("256eeeb3d8044aa1840e1606d268e0b2") ||
-                    e.includes("3711140")
-                )
-            }
-
-            if (BAIJU_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("04cb1b3e5b424308be25236f6bc1b2fb") ||
-                    e.includes("3957470")
-                )
-            }
-
-            if (BELLINI_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("0047ddcd5e6846e881f1037c1416e3d9") ||
-                    e.includes("4097630")
-                )
-            }
-
-            if (FILUR_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("b135c766d25948c39d7dd316dbc4db53") ||
-                    e.includes("4328240")
-                )
-            }
-
-            if (SPORT_UNLOCKABLES.includes(id)) {
-                return H3_VANITY_SPORT_owned
-            }
-
-            if (POMADA_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("d51a3a65928841d5b4cabad20a865006") ||
-                    e.includes("4621250")
-                )
-            }
-
-            if (EG04_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("7b3bf47c436644ea8fea4f95317d431c") ||
-                    e.includes("4944070")
-                )
-            }
-
-            if (GREENTINI_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("d396d245e23a401b8422116db9026a27") ||
-                    e.includes("4911210")
-                )
-            }
-
-            if (EG05_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("34cd5f9f19ab44cc8766089dab207bf0") ||
-                    e.includes("5235600")
-                )
-            }
-
-            if (SHAMROCK_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("4bbcb2ba387642e694d3c9c9b74b4919") ||
-                    e.includes("5235590")
-                )
-            }
-
-            if (EG06_UNLOCKABLES.includes(id)) {
-                return (
-                    e.includes("87468ebe8a6e4fc98a4517ca8480d51a") ||
-                    e.includes("5494910")
-                )
-            }
-
-            return true
+            return (
+                !requirement || meetsEntitlementRequirement(requirement, entP)
+            )
         }
     }
 
