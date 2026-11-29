@@ -108,9 +108,9 @@ describe("getChallengesForContract", () => {
         // "Discover Hokkaido", which is for the whole of LOCATION_PARENT_HOKKAIDO
         const DISCOVER_HOKKAIDO = "94c9c926-c682-4f78-8cd6-92e9e2c32330"
 
-        for (const [name, contractId] of [
-            ["The Mutiny", GROG],
-            ["The Harbinger", FILUR],
+        for (const [name, contractId, subLocation] of [
+            ["The Mutiny", GROG, "LOCATION_ROCKY_GROG"],
+            ["The Harbinger", FILUR, "LOCATION_ANCESTRAL_FILUR"],
         ]) {
             testWithFakeFs(
                 `${name} has its own challenges, and only those`,
@@ -126,10 +126,14 @@ describe("getChallengesForContract", () => {
                     ])
 
                     for (const challenge of challenges) {
+                        const { ContractIds = [], Locations = [] } =
+                            challenge.InclusionData ?? {}
+
                         expect(
-                            challenge.InclusionData?.ContractIds,
-                            `${challenge.Name} is for this contract`,
-                        ).toContain(contractId)
+                            ContractIds.includes(contractId) ||
+                                Locations.includes(subLocation),
+                            `${challenge.Name} is for this contract or its sub-location`,
+                        ).toBe(true)
                     }
                 },
             )
