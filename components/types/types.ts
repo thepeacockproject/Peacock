@@ -660,6 +660,7 @@ export type Unlockable = {
          * The official servers hardcode which sub-locations this applies to
          * (the celebrity elusive target/special assignment ones), so it is
          * not in the official data and has to be added when a new one releases.
+         * @since v8.11.1
          */
         ExcludeParentChallenges?: boolean
         Quality?: number | string
