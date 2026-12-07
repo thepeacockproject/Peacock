@@ -65,6 +65,11 @@ export async function imageFetchingMiddleware(
             res.header("Content-Type", "image/png")
         }
 
+        axiosResponse.data.on("error", (err: Error) => {
+            log(LogLevel.DEBUG, `[Image loading] Stream error: ${err}`)
+            res.destroy(err)
+        })
+
         axiosResponse.data.pipe(res)
 
         if (getFlag("imageLoading") === "SAVEASREQUESTED") {
