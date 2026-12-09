@@ -532,7 +532,7 @@ webFeaturesRouter.post(
                 exts.data.Extensions.achievements || []
 
             for (const [locId, data] of Object.entries(
-                exts.data.Extensions.progression.Locations,
+                exts.data.Extensions.progression.Locations ?? {},
             )) {
                 const location = (
                     locId.startsWith("location_parent")
