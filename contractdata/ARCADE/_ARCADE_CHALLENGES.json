@@ -13,6 +13,92 @@
             "OrderIndex": 6,
             "Challenges": [
                 {
+                    "Id": "24b2ce93-09f1-44ad-8920-d472c2fe5e23",
+                    "Name": "UI_RAMBUTAN_COMPLETION_CHALLENGE_NAME",
+                    "ImageName": "images/contracts/arcade/Arcade_Rambutan_Group.jpg",
+                    "Description": "UI_RAMBUTAN_COMPLETION_CHALLENGE_DESC",
+                    "Rewards": {
+                        "MasteryXP": 4000
+                    },
+                    "Drops": [],
+                    "IsPlayable": true,
+                    "IsLocked": false,
+                    "HideProgression": false,
+                    "CategoryName": "UI_MENU_PAGE_PROFILE_CHALLENGES_CATEGORY_ARCADE",
+                    "Icon": "arcademode",
+                    "LocationId": "LOCATION_ROCKY_GROG",
+                    "ParentLocationId": "LOCATION_PARENT_ROCKY",
+                    "Type": "contract",
+                    "DifficultyLevels": [],
+                    "OrderIndex": 10000,
+                    "XpModifier": {},
+                    "RuntimeType": "Hit",
+                    "Definition": {
+                        "Context": {},
+                        "Scope": "session",
+                        "States": {
+                            "Start": {
+                                "ContractEnd": {
+                                    "Condition": {
+                                        "$eq": [
+                                            "$ContractId",
+                                            "727917a6-db1d-46ee-b6b8-7621266e30ad"
+                                        ]
+                                    },
+                                    "Transition": "Success"
+                                }
+                            }
+                        }
+                    },
+                    "Tags": ["arcade", "hard"],
+                    "InclusionData": {
+                        "ContractIds": ["aabf4cd6-fc2b-49d9-80cb-e40bab45deec"]
+                    }
+                },
+                {
+                    "Id": "c71fedd6-5d26-456f-a631-4e3e7f97266f",
+                    "Name": "UI_CHAYOTE_COMPLETION_CHALLENGE_NAME",
+                    "ImageName": "images/contracts/arcade/Arcade_Chayote_Group.jpg",
+                    "Description": "UI_CHAYOTE_COMPLETION_CHALLENGE_DESC",
+                    "Rewards": {
+                        "MasteryXP": 4000
+                    },
+                    "Drops": [],
+                    "IsPlayable": true,
+                    "IsLocked": false,
+                    "HideProgression": false,
+                    "CategoryName": "UI_MENU_PAGE_PROFILE_CHALLENGES_CATEGORY_ARCADE",
+                    "Icon": "arcademode",
+                    "LocationId": "LOCATION_NEWZEALAND_SHAMROCK",
+                    "ParentLocationId": "LOCATION_PARENT_NEWZEALAND",
+                    "Type": "contract",
+                    "DifficultyLevels": [],
+                    "OrderIndex": 10000,
+                    "XpModifier": {},
+                    "RuntimeType": "Hit",
+                    "Definition": {
+                        "Context": {},
+                        "Scope": "session",
+                        "States": {
+                            "Start": {
+                                "ContractEnd": {
+                                    "Condition": {
+                                        "$eq": [
+                                            "$ContractId",
+                                            "68da4173-fc8d-48c1-9d5d-d08ae0d00d9d"
+                                        ]
+                                    },
+                                    "Transition": "Success"
+                                }
+                            }
+                        }
+                    },
+                    "Tags": ["arcade", "hard"],
+                    "InclusionData": {
+                        "ContractIds": ["12d6658c-2b19-42b8-aedd-809e7dd873a2"]
+                    }
+                },
+                {
                     "Id": "fd92b16b-8937-4a07-a525-ebf03f231325",
                     "Name": "UI_NONI_COMPLETION_CHALLENGE_NAME",
                     "ImageName": "images/contracts/arcade/Arcade_Noni_Group.jpg",
@@ -137,61 +223,6 @@
                         }
                     },
                     "Tags": ["arcade", "hard"],
-                    "InclusionData": {
-                        "ContractIds": ["34c21c64-515a-4a43-9fd0-378211060122"]
-                    }
-                },
-                {
-                    "Id": "83252367-5913-4049-b78e-4fca70b25410",
-                    "Name": "UI_GUAVA_OUTBREAKENTRANCE_CHALLENGE_NAME",
-                    "ImageName": "images/contracts/elusive/s3_filur/story1.jpg",
-                    "Description": "UI_GUAVA_OUTBREAKENTRANCE_CHALLENGE_DESC",
-                    "Rewards": {
-                        "MasteryXP": 1000
-                    },
-                    "Drops": ["STARTING_LOCATION_ANCESTRAL_FILUR_OUTBREAK"],
-                    "IsPlayable": true,
-                    "IsLocked": false,
-                    "HideProgression": false,
-                    "CategoryName": "UI_MENU_PAGE_PROFILE_CHALLENGES_CATEGORY_ARCADE",
-                    "Icon": "arcademode",
-                    "LocationId": "LOCATION_PARENT_ANCESTRAL",
-                    "ParentLocationId": "LOCATION_PARENT_ANCESTRAL",
-                    "Type": "contract",
-                    "DifficultyLevels": [],
-                    "OrderIndex": 10000,
-                    "XpModifier": {},
-                    "RuntimeType": "Hit",
-                    "Definition": {
-                        "Constants": {
-                            "Target": "0ad684cc-0be7-4875-be0b-b9c567872e20"
-                        },
-                        "Scope": "session",
-                        "States": {
-                            "Start": {
-                                "OpportunityEvents": {
-                                    "Condition": {
-                                        "$and": [
-                                            {
-                                                "$eq": [
-                                                    "$Value.RepositoryId",
-                                                    "$.Target"
-                                                ]
-                                            },
-                                            {
-                                                "$eq": [
-                                                    "$Value.Event",
-                                                    "Completed"
-                                                ]
-                                            }
-                                        ]
-                                    },
-                                    "Transition": "Success"
-                                }
-                            }
-                        }
-                    },
-                    "Tags": ["arcade", "easy"],
                     "InclusionData": {
                         "ContractIds": ["34c21c64-515a-4a43-9fd0-378211060122"]
                     }
